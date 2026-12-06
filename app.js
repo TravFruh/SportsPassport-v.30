@@ -78,7 +78,8 @@ const isCountedVenue=x=>isTrackedVenue(x)&&venueStatus(x)==='current';
    Each earns its own stamp; the team is checked off by a home game at its main stadium or any second home. */
 const isHomeStatus=st=>st==='current'||st==='second';
 function homeVenues(x){return teamVenues(x).filter(v=>isHomeStatus(venueStatus(v)));}
-function isHomeGameAt(v,venueEntry){if(!v||v.neutralSite)return false;const t=normalizeTeamName(v.teamName||'');return !t||t===normalizeTeamName(venueEntry.team);}
+function homeTeamKey(v,sport){let t=normalizeTeamName(v.teamName||'');if(!t)return '';const m=normalizeTeamName(v.teamMascot||'');if(m&&t.endsWith(' '+m))t=t.slice(0,-m.length-1).trim();const names=STADIUMS.filter(r=>!r.teamOf&&(!sport||r.sport===sport)).map(r=>normalizeTeamName(r.team));if(names.includes(t))return t;let best='';names.forEach(n=>{if(t.startsWith(n+' ')&&n.length>best.length)best=n;});return best||t;}
+function isHomeGameAt(v,venueEntry){if(!v||v.neutralSite)return false;if(!normalizeTeamName(v.teamName||''))return true;const team=normalizeTeamName(venueEntry.team);return homeTeamKey(v,venueEntry.sport)===team||homeTeamKey(v)===team;}
 function homeGameVisits(x){return getVisits(x.id).filter(v=>isHomeGameAt(v,x));}
 function isHomeVisited(x){if(venueStatus(x)!=='current')return homeGameVisits(x).length>0;return homeVenues(x).some(v=>homeGameVisits(v).length>0);}
 function homeFirstVisitDate(x){const list=venueStatus(x)!=='current'?[x]:homeVenues(x);const d=list.flatMap(v=>homeGameVisits(v).map(g=>g.date)).filter(Boolean).sort();return d[0]||'';}
@@ -1158,7 +1159,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.add
 
 /* Video playback helper (v32): a tap on a paused video starts it directly, and if the phone can't
    play it, a short message appears on the video instead of a silent black box. */
-const APP_VERSION='v45';
+const APP_VERSION='v46';
 function videoTypeFor(el){const rec=videoObjectUrls.get(el.getAttribute('src'));return rec?guessVideoType(rec):'unknown';}
 function showVideoProblem(el,why){
   const holder=el.parentElement;if(!holder||holder.querySelector('.video-problem'))return;
