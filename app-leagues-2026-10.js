@@ -125,6 +125,13 @@
   }
   function lastSport(){return ORDER.includes(activeSport)?activeSport:(typeof lastLeagueSport!=='undefined'&&ORDER.includes(lastLeagueSport)?lastLeagueSport:'NFL');}
 
+  /* ---------- per-team Wikipedia references ---------- */
+  const WIKI_KEY='stadiumPassportWikiLinksV1';
+  function wikiLinks(){try{const v=JSON.parse(localStorage.getItem(WIKI_KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}}
+  function saveWikiLink(id,url){const links=wikiLinks();if(url)links[id]=url;else delete links[id];const ok=typeof safeSetItem==='function'?safeSetItem(WIKI_KEY,JSON.stringify(links)):(()=>{try{localStorage.setItem(WIKI_KEY,JSON.stringify(links));return true;}catch{return false;}})();if(ok&&typeof markLocalChanged==='function')markLocalChanged();return ok;}
+  window.readWikiLinks=wikiLinks;
+  window.mergeWikiLinks=incoming=>{if(!incoming||typeof incoming!=='object')return;const links=wikiLinks();for(const [id,url] of Object.entries(incoming))if(!(id in links)&&typeof url==='string'&&url)links[id]=url;if(typeof safeSetItem==='function')safeSetItem(WIKI_KEY,JSON.stringify(links));else localStorage.setItem(WIKI_KEY,JSON.stringify(links));};
+
   /* ---------- team sheet ---------- */
   function closeSheet(){document.getElementById('lvSheet')?.remove();document.documentElement.classList.remove('lv-sheet-open');}
   function openVisitOptions(team,visitId,venueId,root){
@@ -174,6 +181,7 @@
     el.innerHTML=`<div class="lv-backdrop" data-lv-close></div><div class="lv-sheet" role="dialog" aria-modal="true" aria-label="${e(x.team)}"><span class="lv-grab" aria-hidden="true"></span>
       <div class="lv-sheet-head">${logo(x,72,{on:true})}<div><h3>${e(x.team)}</h3><span>${e(cur.venue)} · ${e(cur.city)}${cur.state?`, ${e(cur.state)}`:''}</span><small>${e(x.sport)} · ${e(x.conference||'')}${x.division&&(x.sport==='NFL'||x.sport==='MLB')?` ${e(x.division)}`:''}</small></div>
         <button type="button" class="lv-star ${starred?'on':''}" id="lvStar" aria-pressed="${starred}" aria-label="${starred?'Remove from':'Add to'} bucket list">${starSvg(starred)}</button><button type="button" class="lv-x" data-lv-close aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="lv-wiki-box"><strong>Team information</strong><label for="lvWikiUrl">Wikipedia page for ${e(x.team)}</label><div class="lv-wiki-entry"><input id="lvWikiUrl" type="url" inputmode="url" placeholder="https://en.wikipedia.org/wiki/…" value="${e(wikiLinks()[x.id]||'')}"><button type="button" id="lvWikiSave">Save link</button></div><div class="lv-wiki-status" id="lvWikiStatus">${wikiLinks()[x.id]?'<a href="'+e(wikiLinks()[x.id])+'" target="_blank" rel="noopener noreferrer">Open Wikipedia page ↗</a>':'Add a Wikipedia link for this team.'}</div></div>
       ${n?`<div class="lv-stats"><div><b>${n}</b><small>Visit${n===1?'':'s'}${multi?' (all stadiums)':''}</small></div><div><b>${nCur?e(tierLabel(nCur)):'—'}</b><small>${multi?'Main stadium stamp':'Passport stamp'}</small></div></div>`:''}
       ${flash?`<div class="lv-note gold">${e(flash)}</div>`:''}${venueCards}${note}${sharedHtml}
       ${n?`<div class="lv-sheet-sec"><div class="lv-sec-head"><span>YOUR VISITS</span><small>${multi?'By date, all stadiums':'Newest first'}</small></div>${rowsHtml}</div>`:
@@ -181,6 +189,11 @@
       <div class="lv-actions"><button type="button" class="primary" id="lvAddVisit">+ Add a visit</button>${n?'<button type="button" id="lvStamp">See passport stamp</button>':'<button type="button" id="lvNext">Next home game</button>'}</div>
       ${n?'<p class="lv-hint">Tap any visit to open its visit page</p>':''}<button type="button" class="lv-manage" id="lvManage">Manage stadiums</button></div>`;
     document.body.appendChild(el);document.documentElement.classList.add('lv-sheet-open');
+    const wikiInput=el.querySelector('#lvWikiUrl'),wikiSave=el.querySelector('#lvWikiSave'),wikiStatus=el.querySelector('#lvWikiStatus');
+    wikiSave.onclick=()=>{const raw=wikiInput.value.trim();let url='';if(raw){try{const parsed=new URL(raw);if(parsed.protocol!=='https:'||!(parsed.hostname==='wikipedia.org'||parsed.hostname.endsWith('.wikipedia.org')))throw new Error('invalid');url=parsed.href;}catch{wikiStatus.textContent='Please enter a valid HTTPS Wikipedia URL.';wikiInput.focus();return;}}
+      if(!saveWikiLink(x.id,url)){wikiStatus.textContent='Could not save. Please check device storage.';return;}
+      wikiStatus.innerHTML=url?'<a href="'+e(url)+'" target="_blank" rel="noopener noreferrer">Open Wikipedia page ↗</a>':'No Wikipedia link saved yet.';
+    };
     el.querySelectorAll('[data-lv-close]').forEach(b=>b.onclick=closeSheet);
     el.querySelector('#lvStar').onclick=()=>{toggleBucket(x.id);openSheet(id,root);window.renderLeaguesV2(root);};
     el.querySelectorAll('[data-lv-visit]').forEach(b=>b.onclick=()=>{closeSheet();openDetail(b.dataset.lvVvenue||x.id,b.dataset.lvVisit);});
