@@ -1126,3 +1126,15 @@ button.secondary{color:#fff;border-color:rgba(255,255,255,.5);background:rgba(8,
 .vs-actions .vs-go{background:#142038;color:#fff;border:0}
 .vs-actions .vs-go:disabled{opacity:.6}
 .vs-progress[hidden],.vs-actions button[hidden]{display:none}
+
+
+/* ===== v47: per-team Wikipedia reference ===== */
+.lv-wiki-box{margin:14px 0;padding:14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;display:flex;flex-direction:column;gap:8px}
+.lv-wiki-box>strong{font-size:14px;color:#111827}
+.lv-wiki-box label{font-size:12px;color:#4b5563;font-weight:600}
+.lv-wiki-entry{display:flex;gap:8px;align-items:stretch}
+.lv-wiki-entry input{flex:1;min-width:0;width:100%;min-height:44px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#111827;font:inherit;font-size:14px}
+.lv-wiki-entry button{min-height:44px;padding:0 14px;border:0;border-radius:10px;background:#142038;color:#fff;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.lv-wiki-status{font-size:13px;color:#64748b;line-height:1.4}
+.lv-wiki-status a{color:#1d4ed8;font-weight:700;text-decoration:underline}
+@media(max-width:380px){.lv-wiki-entry{flex-direction:column}.lv-wiki-entry button{width:100%}}
