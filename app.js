@@ -1138,12 +1138,12 @@ function resizeImage(file,max,quality){return new Promise((resolve,reject)=>{con
 $("#search").oninput=renderContent; $("#statusFilter").onchange=renderContent;
 $("#backupBtn").onclick=()=>$("#backupDialog").showModal();
 const syncButton=$("#syncBtn");if(syncButton)syncButton.onclick=()=>$("#syncDialog").showModal();
-$("#exportBtn").onclick=async()=>{const btn=$("#exportBtn"),label=btn.textContent;btn.disabled=true;btn.textContent='Preparing backup…';try{const payload={version:4,exported:new Date().toISOString(),state,teamEdits,pageColors:readPageColors(),bucket:window.readBucketList?.()||[],notes:window.readNotes?.()||[],venues:venueStore,photos:await serializeMediaForExport(await allPhotos())};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}));a.download=`stadium-passport-backup-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);recordBackup();}catch(err){console.error(err);alert('The backup could not be created. Please try again.');}finally{btn.disabled=false;btn.textContent=label;}};
+$("#exportBtn").onclick=async()=>{const btn=$("#exportBtn"),label=btn.textContent;btn.disabled=true;btn.textContent='Preparing backup…';try{const payload={version:4,exported:new Date().toISOString(),state,teamEdits,pageColors:readPageColors(),bucket:window.readBucketList?.()||[],notes:window.readNotes?.()||[],venues:venueStore,photos:await serializeMediaForExport(await allPhotos()),wikiLinks:window.readWikiLinks?.()||{}};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}));a.download=`stadium-passport-backup-${new Date().toISOString().slice(0,10)}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);recordBackup();}catch(err){console.error(err);alert('The backup could not be created. Please try again.');}finally{btn.disabled=false;btn.textContent=label;}};
 $("#importFile").onchange=async ev=>{const file=ev.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!data||typeof data!=='object'||!data.state)throw new Error('Not a Stadium Passport backup');
   if(!confirm('Add the visits from this backup to this device?\n\nNothing already on this device will be deleted or changed. Visits that are already here are kept as they are.')){ev.target.value='';return;}
-  safeSetItem('stadiumPassportPreImportSnapshot',JSON.stringify({at:new Date().toISOString(),state,teamEdits}));
+  safeSetItem('stadiumPassportPreImportSnapshot',JSON.stringify({at:new Date().toISOString(),state,teamEdits,wikiLinks:window.readWikiLinks?.()||{}}));
   const result=mergeBackupState(data.state);for(const [k,v] of Object.entries(data.teamEdits||{}))if(!(k in teamEdits))teamEdits[k]=v;saveTeamEdits();saveState();
-  if(Array.isArray(data.bucket))window.mergeBucketList?.(data.bucket);if(Array.isArray(data.notes))window.mergeNotes?.(data.notes);mergeVenueStore(data.venues);
+  if(data.wikiLinks&&typeof data.wikiLinks==='object')window.mergeWikiLinks?.(data.wikiLinks);if(Array.isArray(data.bucket))window.mergeBucketList?.(data.bucket);if(Array.isArray(data.notes))window.mergeNotes?.(data.notes);mergeVenueStore(data.venues);
   if(data.pageColors&&typeof data.pageColors==='object'){const pc={...data.pageColors,...readPageColors()};safeSetItem('stadiumPassportPageColorsV1',JSON.stringify(pc));}
   for(const [id,p] of Object.entries(data.photos||{})){const incoming=Array.isArray(p)?p:[p];if(!incoming.length)continue;const existing=(await getPhotos(id)).filter(Boolean);if(existing.length)continue;await putPhotos(id,incoming);}
   alert(`Backup imported: ${result.added} visit${result.added===1?'':'s'} added${result.updated?`, ${result.updated} already on this device (kept as is)`:''}. Nothing on this device was removed.`);$("#backupDialog").close();render();}catch(e){console.error(e);alert('That backup file could not be imported.');}finally{ev.target.value='';}};
@@ -1159,7 +1159,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.add
 
 /* Video playback helper (v32): a tap on a paused video starts it directly, and if the phone can't
    play it, a short message appears on the video instead of a silent black box. */
-const APP_VERSION='v46';
+const APP_VERSION='v47';
 function videoTypeFor(el){const rec=videoObjectUrls.get(el.getAttribute('src'));return rec?guessVideoType(rec):'unknown';}
 function showVideoProblem(el,why){
   const holder=el.parentElement;if(!holder||holder.querySelector('.video-problem'))return;
