@@ -524,7 +524,7 @@ async function renderScratchMap(selectedSport="NFL"){
         $("#scratchStateDetails").querySelectorAll('[data-id]').forEach(el=>el.onclick=()=>openDetail(el.dataset.id));hydrateOverviewLogos();
       }});
     }}).addTo(currentMap);
-    currentMap.fitBounds(layer.getBounds(),{padding:[12,12]});
+    const contiguousBounds=L.latLngBounds();layer.eachLayer(stateLayer=>{const name=stateLayer.feature?.properties?.name;if(name!=='Alaska'&&name!=='Hawaii')contiguousBounds.extend(stateLayer.getBounds());});if(contiguousBounds.isValid())currentMap.fitBounds(contiguousBounds,{padding:[12,12],maxZoom:5});
   }catch(err){$("#scratchMap").innerHTML='<div class="map-fallback">The state outlines could not load. Check your connection and reopen the Scratch Map.</div>';}
   setTimeout(()=>currentMap&&currentMap.invalidateSize(),50);
 }
@@ -1159,7 +1159,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))window.add
 
 /* Video playback helper (v32): a tap on a paused video starts it directly, and if the phone can't
    play it, a short message appears on the video instead of a silent black box. */
-const APP_VERSION='v47';
+const APP_VERSION='v48';
 function videoTypeFor(el){const rec=videoObjectUrls.get(el.getAttribute('src'));return rec?guessVideoType(rec):'unknown';}
 function showVideoProblem(el,why){
   const holder=el.parentElement;if(!holder||holder.querySelector('.video-problem'))return;
