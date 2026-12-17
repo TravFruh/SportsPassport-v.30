@@ -1138,3 +1138,17 @@ button.secondary{color:#fff;border-color:rgba(255,255,255,.5);background:rgba(8,
 .lv-wiki-status{font-size:13px;color:#64748b;line-height:1.4}
 .lv-wiki-status a{color:#1d4ed8;font-weight:700;text-decoration:underline}
 @media(max-width:380px){.lv-wiki-entry{flex-direction:column}.lv-wiki-entry button{width:100%}}
+
+/* v48: screenshot attachments in Notes */
+.nt-images{margin-top:14px;background:#fff;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.nt-images-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.nt-images-head>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.nt-images-head strong{font-size:15px;color:#111827}
+.nt-images-head small{font-size:12px;line-height:1.4;color:#64748b}
+.nt-add-image{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 13px;border-radius:12px;background:#142038;color:#fff;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+.nt-image-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nt-image-card{position:relative;margin:0;min-width:0;border-radius:12px;overflow:hidden;background:#f3f4f6;border:1px solid #e5e7eb}
+.nt-image-card img{display:block;width:100%;height:auto;max-height:420px;object-fit:contain}
+.nt-image-card button{position:absolute;top:7px;right:7px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(17,24,39,.82);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.nt-image-empty{grid-column:1/-1;margin:0;padding:10px 0;color:#64748b;font-size:13px;text-align:center}
+@media(max-width:420px){.nt-images-head{align-items:flex-start;flex-direction:column}.nt-image-grid{grid-template-columns:1fr}}
